@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meeting assistent</title>
+<link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#101828">
+<style>
+  :root {
+    --bg:#f3f5f8; --card:#ffffff; --ink:#151a21; --muted:#667085; --line:#e4e7ec; --soft:#f8f9fb;
+    --accent:#3b5bdb; --accent-soft:#eef2ff; --accent-ink:#2c46b8;
+    --ok:#157347; --warn:#9a5b00; --bad:#c0362c;
+    --radius:14px; --shadow:0 1px 2px rgba(16,24,40,.04), 0 4px 16px rgba(16,24,40,.06);
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.55 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); -webkit-font-smoothing:antialiased; }
+  header { padding:18px 28px; background:#101828; color:#fff; display:flex; align-items:center; gap:14px; }
+  header::before { content:""; width:36px; height:36px; flex:none; background:url(/icon-192.png) center/contain no-repeat; }
+  header h1 { margin:0; font-size:18px; font-weight:650; letter-spacing:-.01em; }
+  header p { margin:0; color:#98a2b3; font-size:13px; }
+  main { max-width:1200px; margin:0 auto; padding:20px 28px 64px; display:grid; gap:20px; grid-template-columns:minmax(0,1fr) minmax(0,1.45fr); }
+  @media (max-width:900px) { main { grid-template-columns:1fr; padding:16px; } header { padding:14px 16px; } }
+  section { background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:20px; box-shadow:var(--shadow); }
+  h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:650; margin:0 0 14px; }
+  #h-detail { text-transform:none; letter-spacing:-.01em; font-size:19px; color:var(--ink); }
+  label { display:block; font-size:13px; font-weight:600; margin:12px 0 6px; }
+  input { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:10px; font:inherit; background:var(--soft); transition:border-color .15s, background .15s; }
+  input:hover { border-color:#cfd4dc; }
+  input:focus { background:#fff; border-color:var(--accent); outline:none; box-shadow:0 0 0 3px var(--accent-soft); }
+  button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .hint { color:var(--muted); font-size:12.5px; margin-top:6px; }
+  button { font:inherit; font-weight:600; font-size:14px; border:1px solid var(--accent); background:var(--accent); color:#fff; padding:9px 16px; border-radius:10px; cursor:pointer; transition:background .15s, transform .05s; }
+  button:hover { background:var(--accent-ink); }
+  button:active { transform:translateY(1px); }
+  button.secondary, #testStop, #syncBtn { background:#fff; color:var(--accent); border-color:#c7d2fe; }
+  button.secondary:hover, #testStop:hover, #syncBtn:hover { background:var(--accent-soft); }
+  button:disabled { opacity:.55; cursor:default; }
+  .row { display:flex; gap:10px; align-items:center; margin-top:14px; flex-wrap:wrap; }
+  .msg { font-size:13px; margin-top:10px; color:var(--muted); }
+  .msg.bad { color:var(--bad); }
+  ul.list { list-style:none; margin:0; padding:0; }
+  ul.list li { border-top:1px solid var(--line); padding:12px 10px; margin:0 -10px; display:flex; gap:12px; align-items:center; justify-content:space-between; border-radius:10px; }
+  ul.list li:first-child { border-top:0; }
+  .meeting { cursor:pointer; transition:background .12s; }
+  .meeting:hover { background:var(--soft); }
+  .meeting[aria-selected="true"] { background:var(--accent-soft); border-top-color:transparent; }
+  .meeting[aria-selected="true"] .t { color:var(--accent-ink); }
+  .t { font-weight:600; }
+  .sub { color:var(--muted); font-size:12.5px; }
+  .badge { font-size:12px; font-weight:600; padding:3px 10px; border-radius:999px; background:#f2f4f7; color:#475467; white-space:nowrap; }
+  .badge.ok { color:var(--ok); background:#e7f6ee; }
+  .badge.warn { color:var(--warn); background:#fff4e0; }
+  .badge.bad { color:var(--bad); background:#fdecea; }
+  .empty { color:var(--muted); font-size:13px; padding:8px 0; }
+  .utt { padding:10px 0; border-top:1px solid var(--line); }
+  .utt:first-child { border-top:0; }
+  .utt .who { font-weight:650; }
+  .utt .when { color:var(--muted); font-size:12px; margin-left:6px; font-variant-numeric:tabular-nums; }
+  .summary { white-space:pre-wrap; background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:16px; }
+  .error { color:var(--bad); font-size:13px; margin:6px 0 12px; }
+  .switch { display:flex; align-items:center; gap:6px; font-size:13px; }
+  .switch input { width:auto; accent-color:var(--accent); }
+  .stack { display:grid; gap:20px; align-content:start; }
+  a { color:var(--accent); font-weight:600; text-decoration:none; }
+  a:hover { text-decoration:underline; }
+
+  /* Live meedenken: always on top, never needs scrolling */
+  .live { border-radius:var(--radius); }
+  .live-top { position:sticky; top:0; z-index:10; margin:0; border-radius:0; border:0; border-bottom:1px solid #c7d2fe;
+    background:linear-gradient(180deg,#eef2ff,#f5f7ff); padding:14px 28px 12px; box-shadow:0 6px 18px rgba(59,91,219,.12); }
+  .live-top > * { max-width:1144px; margin-left:auto; margin-right:auto; }
+  .live-top > h3 { margin:0 auto 8px; }
+  .live h3 { margin:0 auto 8px; font-size:12.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--accent-ink); display:flex; align-items:center; gap:8px; font-weight:700; }
+  .live h3 .sub { text-transform:none; letter-spacing:0; font-weight:500; }
+  .dot { width:9px; height:9px; border-radius:50%; background:#e5484d; display:inline-block; animation:pulse 1.6s infinite; }
+  .dot[hidden] { display:none; }
+  @keyframes pulse { 0% { box-shadow:0 0 0 0 rgba(229,72,77,.5); } 70% { box-shadow:0 0 0 8px rgba(229,72,77,0); } 100% { box-shadow:0 0 0 0 rgba(229,72,77,0); } }
+  @media (prefers-reduced-motion:reduce) { .dot { animation:none; } }
+  .latest { margin:2px auto 8px; }
+  .cols { display:grid; gap:12px; align-items:start; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); }
+  .col { --c:var(--accent); --cs:var(--accent-soft); background:linear-gradient(180deg,var(--cs),rgba(255,255,255,.8) 60px); border:1px solid #dbe3fd; border-top:4px solid var(--c); border-radius:12px; padding:12px; min-width:0; max-height:44vh; overflow:auto; }
+  .col.fresh { border-color:var(--c); box-shadow:0 0 0 3px var(--cs); }
+  .col .ans { border-left:4px solid var(--c) !important; }
+  .col-h { color:var(--c); display:flex; align-items:center; gap:8px; font-weight:650; font-size:14px; margin-bottom:8px; }
+  .avatar { width:26px; height:26px; border-radius:50%; background:var(--c); color:#fff; font-size:11px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; flex:none; }
+  .said { margin-top:8px; }
+  .latest .q { font-size:15px; font-weight:600; margin-bottom:8px; color:#344054; }
+  .latest .ans { font-size:16px; line-height:1.5; padding:12px 14px; border-left:0; border-radius:12px; background:#fff; box-shadow:var(--shadow); color:var(--ink); }
+  details summary { cursor:pointer; font-size:13px; color:var(--accent-ink); font-weight:600; }
+  .live-list { max-height:30vh; overflow:auto; margin-top:8px; background:rgba(255,255,255,.7); border-radius:10px; padding:4px 12px; }
+  .lu { padding:8px 0; border-top:1px solid #e0e6fb; font-size:14px; }
+  .lu:first-child { border-top:0; }
+  .lu .who { font-weight:650; }
+  .ans { margin-top:6px; padding:10px 12px; background:#fff; border-left:3px solid var(--accent); border-radius:8px; white-space:pre-wrap; font-weight:400; }
+  .ans.wait { color:var(--muted); font-style:italic; }
+  .ask { margin-top:2px; font-weight:400; }
+  .linkbtn { background:none; border:0; padding:0; color:var(--accent); cursor:pointer; font:inherit; font-size:13px; font-weight:600; }
+  .linkbtn:hover { background:none; text-decoration:underline; }
+  #micMeter { height:6px !important; border-radius:99px !important; background:#e4e7ec !important; }
+  #micBar { background:linear-gradient(90deg,#3b5bdb,#6d8bff) !important; }
+
+  /* ===== Theme v2: dark aurora + Ardennes hero ===== */
+  :root { --bg:#0b1230; --card:rgba(255,255,255,.07); --ink:#eef1ff; --muted:#a3acd1; --line:rgba(255,255,255,.12); --soft:rgba(255,255,255,.06);
+    --accent:#7c93ff; --accent-soft:rgba(124,147,255,.18); --accent-ink:#b9c5ff; --ok:#4ade80; --warn:#fbbf24; --bad:#f87171;
+    --shadow:0 10px 40px rgba(0,0,0,.35); }
+  body { background:
+      radial-gradient(1200px 600px at 15% -10%, rgba(124,147,255,.35), transparent 60%),
+      radial-gradient(900px 500px at 90% 0%, rgba(236,72,153,.22), transparent 60%),
+      radial-gradient(800px 600px at 50% 110%, rgba(45,212,191,.12), transparent 60%),
+      #0b1230; background-attachment:fixed; min-height:100vh; }
+  header { position:relative; z-index:3; background:transparent; padding:18px max(28px, calc((100vw - 1144px) / 2)); }
+  header p { color:var(--muted); }
+  .hero { position:relative; overflow:hidden; padding:96px 28px 150px; margin-top:-96px; margin-bottom:-90px;
+    background:linear-gradient(180deg, rgba(11,18,48,.55) 0%, rgba(11,18,48,.15) 35%, rgba(11,18,48,.35) 70%, #0b1230 100%), url(/hero.jpg) center 62%/cover no-repeat; }
+  .hero::after { content:""; position:absolute; inset:auto 0 0 0; height:90px; background:linear-gradient(180deg,transparent,#0b1230); }
+  .hero-in { position:relative; z-index:1; max-width:1144px; margin:0 auto; padding-top:40px; }
+  .hero h2, .hero p { text-shadow:0 2px 20px rgba(0,0,0,.45); }
+  .hero h2 { all:unset; display:block; font-size:clamp(28px,4vw,44px); font-weight:750; letter-spacing:-.02em; line-height:1.1;
+    background:linear-gradient(90deg,#fff,#c7d2ff 60%,#f0abfc); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .hero p { color:#cdd5ff; font-size:16px; margin:10px 0 22px; max-width:640px; }
+  .chips { display:flex; gap:12px; flex-wrap:wrap; }
+  .chip { background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.18); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+    border-radius:14px; padding:12px 16px; min-width:170px; }
+  .chip .k { font-size:11.5px; text-transform:uppercase; letter-spacing:.08em; color:#b9c3ee; }
+  .chip .v { font-size:18px; font-weight:700; color:#fff; margin-top:2px; }
+  main { position:relative; z-index:2; }
+  section { background:var(--card); border:1px solid var(--line); backdrop-filter:blur(18px) saturate(140%); -webkit-backdrop-filter:blur(18px) saturate(140%); }
+  #h-detail { color:var(--ink); }
+  input { background:rgba(255,255,255,.06); color:var(--ink); border-color:var(--line); }
+  input::placeholder { color:#7d87b3; }
+  input:focus { background:rgba(255,255,255,.1); }
+  button { background:linear-gradient(135deg,#7c93ff,#a855f7); border:0; box-shadow:0 6px 20px rgba(124,147,255,.35); }
+  button:hover { background:linear-gradient(135deg,#8ea2ff,#b66cf8); }
+  button.secondary, #testStop, #syncBtn { background:rgba(255,255,255,.06); color:var(--ink); border:1px solid var(--line); box-shadow:none; }
+  button.secondary:hover, #testStop:hover, #syncBtn:hover { background:rgba(255,255,255,.12); }
+  .meeting:hover { background:rgba(255,255,255,.06); }
+  .meeting[aria-selected="true"] { background:var(--accent-soft); }
+  .badge { background:rgba(255,255,255,.08); color:#d0d6f5; }
+  .badge.ok { background:rgba(74,222,128,.14); } .badge.warn { background:rgba(251,191,36,.14); } .badge.bad { background:rgba(248,113,113,.14); }
+  .summary { background:rgba(255,255,255,.05); }
+  .live-top { background:rgba(15,22,60,.72); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); border-bottom:1px solid rgba(124,147,255,.35); }
+  .live h3 { color:#c7d2ff; }
+  .col { background:linear-gradient(180deg, color-mix(in srgb, var(--c) 22%, transparent), rgba(255,255,255,.04) 70px); border-color:rgba(255,255,255,.12); }
+  .col.fresh { box-shadow:0 0 0 2px var(--c), 0 10px 30px color-mix(in srgb, var(--c) 30%, transparent); }
+  .col-h { color:#fff; }
+  .latest .q { color:#e3e8ff; }
+  .latest .ans, .ans { background:rgba(255,255,255,.08); color:var(--ink); box-shadow:none; }
+  .live-list { background:rgba(255,255,255,.04); }
+  .lu { border-top-color:rgba(255,255,255,.08); }
+  #micMeter { background:rgba(255,255,255,.12) !important; }
+
+  .live-top { position:sticky; top:12px; z-index:20; max-width:1144px; margin:0 auto 20px; border-radius:20px !important; border:1px solid rgba(124,147,255,.45) !important;
+    background:linear-gradient(135deg, rgba(40,52,130,.78), rgba(76,29,120,.62)) !important; padding:18px 22px !important;
+    box-shadow:0 20px 60px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.12) !important; }
+  .live-top > * { max-width:none !important; }
+  .live-top h3 { font-size:14px !important; color:#fff !important; }
+  .live-ic { display:inline-flex; width:26px; height:26px; border-radius:8px; align-items:center; justify-content:center;
+    background:linear-gradient(135deg,#7c93ff,#f0abfc); color:#1b1f4a; font-size:14px; }
+  .idle[hidden] { display:none; }
+  .idle { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+  .idle-t { font-size:18px; font-weight:700; color:#fff; }
+  .idle-s { color:#cdd5ff; font-size:14px; max-width:720px; }
+  .live-top.is-live { border-color:rgba(248,113,113,.6) !important; box-shadow:0 0 0 3px rgba(248,113,113,.18), 0 20px 60px rgba(0,0,0,.45) !important; }
+  .live-top:not(.is-live) #liveAll, .live-top:not(.is-live) .dot { display:none; }
+  .hero { margin-bottom:-60px; }
+  @media (max-width:900px) { .live-top { margin:0 12px 16px; } }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Meeting assistent</h1>
+  <p>Notulist voor je Teams-meetings · opname en transcriptie via Recall.ai (EU)</p></div>
+</header>
+<div class="hero"><div class="hero-in">
+  <h2 id="heroTitle">Goeiedag</h2>
+  <p>Uw notulist neemt op, schrijft uit, vat samen en denkt live met u mee — enkel voor u zichtbaar.</p>
+  <div class="chips">
+    <div class="chip"><div class="k">Volgende meeting</div><div class="v" id="chipNext">—</div></div>
+    <div class="chip"><div class="k">Meetings</div><div class="v" id="chipCount">—</div></div>
+    <div class="chip"><div class="k">Status</div><div class="v" id="chipLive">Klaar</div></div>
+  </div>
+</div></div>
+
+<section class="live live-top" id="livePanel"  aria-live="polite">
+  <h3><span class="live-ic">✦</span><span class="dot" id="liveDot"></span><span id="liveTitle">Live meedenken</span> <span class="sub">(enkel voor jou zichtbaar)</span></h3>
+  <div id="liveIdle" class="idle">
+    <div><div class="idle-t">Nu geen meeting bezig</div><div class="idle-s">Zodra uw notulist in een meeting zit, verschijnen hier per deelnemer de vragen en een voorstel om te antwoorden.</div></div>
+    <button type="button" id="idleTest">Probeer het nu</button>
+  </div>
+  <div id="liveLatest" class="latest" hidden></div>
+  <details id="liveAll"><summary>Alles wat gezegd werd</summary><div class="live-list" id="liveList"></div></details>
+</section>
+<main>
+  <div class="stack">
+    <section aria-labelledby="h-cal">
+      <h2 id="h-cal">Agenda</h2>
+      <div id="calStatus" class="sub">Laden…</div>
+      <ul class="list" id="events"></ul>
+      <div class="row"><button class="secondary" id="syncBtn">Agenda vernieuwen</button></div>
+      <div class="hint">Er wordt niets vanzelf opgenomen. Zet een meeting aan, dan sluit de notulist aan bij de start.</div>
+    </section>
+
+    <section aria-labelledby="h-test">
+      <h2 id="h-test">Live meedenken testen</h2>
+      <div class="hint">Zonder Teams: spreek in de microfoon van deze computer (Chrome of Edge) of typ een zin. Vragen krijgen een voorstel, enkel voor jou.</div>
+      <div class="row">
+        <button type="button" id="testStart">Start testgesprek</button>
+        <button type="button" id="testStop" hidden>Stop</button>
+      </div>
+      <form id="testForm" hidden style="margin-top:8px">
+        <label for="testText">Of typ wat er gezegd wordt</label>
+        <input id="testText" type="text" placeholder="bv. Wanneer kunnen jullie de fietsen leveren?">
+      </form>
+      <div id="micMeter" hidden style="margin-top:8px;height:6px;background:#e3e9f8;border-radius:3px;overflow:hidden"><div id="micBar" style="height:100%;width:0;background:var(--accent);transition:width .1s"></div></div>
+      <div class="msg" id="testMsg" role="status"></div>
+    </section>
+
+    <section aria-labelledby="h-new">
+      <h2 id="h-new">Notulist naar een meeting sturen</h2>
+      <form id="newForm">
+        <label for="url">Meetinglink</label>
+        <input id="url" name="url" type="url" required placeholder="https://teams.microsoft.com/l/meetup-join/…">
+        <label for="title">Titel (optioneel)</label>
+        <input id="title" name="title" type="text" placeholder="bv. Overleg Bike Republic">
+        <label for="joinAt">Aansluiten om (optioneel)</label>
+        <input id="joinAt" name="joinAt" type="datetime-local">
+        <div class="hint">Leeg laten = nu meteen. Plan je minstens 10 minuten vooruit, dan is de bot gegarandeerd op tijd.</div>
+        <div class="row"><button type="submit" id="sendBtn">Notulist sturen</button></div>
+        <div class="msg" id="formMsg" role="status"></div>
+      </form>
+    </section>
+  </div>
+
+  <div class="stack">
+    <section aria-labelledby="h-list">
+      <h2 id="h-list">Meetings</h2>
+      <ul class="list" id="meetings"><li class="empty">Laden…</li></ul>
+    </section>
+    <section aria-labelledby="h-detail" id="detail" hidden>
+      <h2 id="h-detail">Meeting</h2>
+      <div id="detailBody"></div>
+    </section>
+  </div>
+</main>
+<script>
+const OWNER = "{{OWNER_JS}}";
+const STATUS = {
+  scheduling: ["Wordt ingepland", "warn"], scheduled: ["Ingepland", ""], joining_call: ["Sluit aan", "warn"],
+  in_waiting_room: ["In de wachtruimte – laat de bot binnen", "warn"], in_call_not_recording: ["In de meeting, neemt nog niet op", "warn"],
+  recording_permission_allowed: ["Opname toegestaan", "ok"], in_call_recording: ["Neemt op", "ok"], call_ended: ["Meeting afgelopen", ""],
+  done: ["Klaar", "ok"], fatal: ["Mislukt", "bad"], failed: ["Mislukt", "bad"], recording_permission_denied: ["Opname geweigerd", "bad"],
+  needs_reconcile: ["Controle nodig", "bad"], cancelled: ["Geannuleerd", ""],
+};
+const TR = { pending: "Transcriptie gestart", processing: "Wordt uitgeschreven…", done: "Transcriptie klaar", failed: "Transcriptie mislukt" };
+let selected = null;
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const fmt = (iso) => iso ? new Date(iso).toLocaleString("nl-BE", { dateStyle: "medium", timeStyle: "short" }) : "";
+const clock = (s) => { if (s == null) return ""; s = Math.floor(s); const m = Math.floor(s/60), x = s%60; return `${String(m).padStart(2,"0")}:${String(x).padStart(2,"0")}`; };
+const badge = (st) => { const [label, cls] = STATUS[st] || [st, ""]; return `<span class="badge ${cls}">${esc(label)}</span>`; };
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, { ...opts, headers: { "content-type": "application/json", ...(opts.headers || {}) } });
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(body.error || `Fout ${r.status}`);
+  return body;
+}
+
+async function loadMeetings() {
+  const { meetings } = await api("/api/meetings");
+  const ul = document.getElementById("meetings");
+  const h = new Date().getHours(); try { document.getElementById("heroTitle").textContent = (h < 12 ? "Goeiemorgen" : h < 18 ? "Goeiemiddag" : "Goeienavond") + (OWNER ? ", " + OWNER : ""); } catch {}
+  if (!meetings.length) { ul.innerHTML = '<li class="empty">Nog geen meetings. Stuur de notulist naar een link of zet een agenda-afspraak aan.</li>'; return; }
+  const liveM = meetings.find((m) => LIVE_ST.includes(m.status));
+  try {
+    document.getElementById("chipCount").textContent = `${meetings.filter((m) => m.source !== "test").length} opgenomen`;
+    document.getElementById("chipLive").textContent = liveM ? "● Live" : "Klaar";
+    const nxt = meetings.filter((m) => m.status === "scheduled" && m.join_at).sort((a, b) => a.join_at.localeCompare(b.join_at))[0];
+    document.getElementById("chipNext").textContent = nxt ? new Date(nxt.join_at).toLocaleString("nl-BE", { weekday: "short", hour: "2-digit", minute: "2-digit" }) : "Geen gepland";
+  } catch {}
+  if (liveM && liveState.meeting !== liveM.id) followLive(liveM.id, liveM.title);
+  if (!liveM && liveState.active && liveState.meeting && !meetings.some((m) => m.id === liveState.meeting && LIVE_ST.includes(m.status))) { liveState.active = false; liveState.meeting = null; liveState.items = []; document.getElementById("liveDot").hidden = true;
+    document.getElementById("livePanel").classList.remove("is-live"); document.getElementById("liveIdle").hidden = false; document.getElementById("liveLatest").hidden = true;
+    document.getElementById("liveTitle").textContent = "Live meedenken"; }
+  ul.innerHTML = meetings.map((m) => `
+    <li class="meeting" tabindex="0" role="button" data-id="${m.id}" aria-selected="${m.id === selected}">
+      <div><div class="t">${esc(m.title || "Meeting zonder titel")}</div>
+      <div class="sub">${esc(fmt(m.join_at || m.created_at))} · ${m.source === "calendar" ? "uit agenda" : m.source === "test" ? "test" : "via link"}${m.transcript_status ? " · " + esc(TR[m.transcript_status] || m.transcript_status) : ""}</div></div>
+      ${badge(m.status)}
+    </li>`).join("");
+}
+
+async function loadDetail(id) {
+  selected = id;
+  const { meeting: m } = await api(`/api/meetings/${id}`);
+  const box = document.getElementById("detail");
+  box.hidden = false;
+  document.getElementById("h-detail").textContent = m.title || "Meeting zonder titel";
+  let html = `<div class="row" style="margin-top:0">${badge(m.status)}<span class="sub">${esc(fmt(m.join_at))}</span></div>`;
+  if (m.error) html += `<div class="error">${esc(m.error)}</div>`;
+  const live = ["joining_call","in_waiting_room","in_call_not_recording","recording_permission_allowed","in_call_recording"].includes(m.status);
+  if (m.recording_id) html += `<div class="row"><a href="/api/meetings/${m.id}/video" target="_blank" rel="noopener">Video bekijken</a></div>`;
+  if (m.summary) html += `<h2 style="margin-top:16px">Samenvatting</h2><div class="summary">${esc(m.summary)}</div>`;
+  else if (m.summary_status === "not_configured") html += `<p class="sub">Samenvatting staat nog niet aan (ANTHROPIC_API_KEY ontbreekt).</p>`;
+  else if (m.summary_status === "pending") { html += `<p class="sub">Samenvatting wordt gemaakt…</p>`; requestSummary(m.id); }
+  else if (m.summary_status === "failed") html += `<p class="error">Samenvatting maken mislukte.</p>`;
+  if (m.transcript?.length) {
+    html += `<h2 style="margin-top:16px">Wie zei wat</h2>` + m.transcript.map((u) =>
+      `<div class="utt"><span class="who">${esc(u.speaker)}</span><span class="when">${clock(u.start)}</span><div>${esc(u.text)}</div></div>`).join("");
+  } else if (m.transcript_status) {
+    html += `<p class="sub">${esc(TR[m.transcript_status] || "")}</p>`;
+  } else if (["scheduled","joining_call","in_waiting_room","in_call_recording","in_call_not_recording","call_ended"].includes(m.status)) {
+    html += `<p class="sub">De transcriptie verschijnt hier na de meeting.</p>`;
+  }
+  document.getElementById("detailBody").innerHTML = html;
+  if (live) followLive(m.id, m.title);
+  loadMeetings();
+}
+
+let liveState = { meeting: null, after: 0, items: [], asked: new Set(), enabled: false, active: false, speakers: [] };
+async function pollLive() {
+  if (!liveState.meeting) return;
+  const forMeeting = liveState.meeting;
+  try {
+    const r = await api(`/api/meetings/${forMeeting}/live?after=${liveState.after}`);
+    liveState.enabled = r.answersEnabled;
+    if (liveState.meeting !== forMeeting) return;
+    for (const u of r.utterances) { if (liveState.items.some((x) => x.id === u.id)) continue; liveState.items.push(u); liveState.after = Math.max(liveState.after, u.id); }
+    // refresh pending answers
+    for (const u of liveState.items.filter((x) => x.answer_status === "pending")) {
+      const asked = liveState.asked.has(u.id);
+      if (!asked) askAnswer(u);
+    }
+    for (const u of liveState.items.filter((x) => x.is_question && !x.answer_status && !liveState.asked.has(x.id))) askAnswer(u);
+    renderLive();
+  } catch (e) {}
+}
+async function askAnswer(u, force = false) {
+  if (!liveState.enabled) return;
+  liveState.asked.add(u.id);
+  u.answer_status = "pending"; renderLive();
+  try {
+    const r = await api(`/api/meetings/${liveState.meeting}/live/${u.id}/answer${force ? "?force=1" : ""}`, { method: "POST" });
+    Object.assign(u, r.utterance);
+  } catch (e) { u.answer_status = "failed"; }
+  renderLive();
+}
+const PALETTE = [["#3b5bdb","#eef2ff"],["#0f9d58","#e8f6ee"],["#e8590c","#fff1e6"],["#7c3aed","#f3edff"],["#d6336c","#ffeef4"],["#0b8a9e","#e5f6f8"],["#b08600","#fff8db"],["#495057","#f1f3f5"]];
+const speakerColor = (sp) => { const i = liveState.speakers.indexOf(sp); return PALETTE[(i < 0 ? 0 : i) % PALETTE.length]; };
+const LIVE_ST = ["joining_call","in_waiting_room","in_call_not_recording","recording_permission_allowed","in_call_recording"];
+function followLive(id, title) {
+  if (liveState.meeting !== id) { liveState = { meeting: id, after: 0, items: [], asked: new Set(), enabled: false, speakers: [] }; }
+  liveState.active = true;
+  document.getElementById("liveTitle").textContent = `Live meedenken · ${title || "meeting"}`;
+  document.getElementById("livePanel").classList.add("is-live");
+  document.getElementById("liveIdle").hidden = true;
+  document.getElementById("liveDot").hidden = false;
+  renderLive(); pollLive();
+}
+function renderLive() {
+  const list = document.getElementById("liveList"), latest = document.getElementById("liveLatest");
+  if (!liveState.items.length) { latest.hidden = false; latest.innerHTML = '<div class="sub">Wachten op wat er gezegd wordt…</div>'; list.innerHTML = ""; return; }
+  for (const u of liveState.items) if (!liveState.speakers.includes(u.speaker || "?")) liveState.speakers.push(u.speaker || "?");
+  const atBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 40;
+  list.innerHTML = liveState.items.map((u) => {
+    let a = "";
+    const btn = `<button type="button" class="linkbtn" data-ask="${u.id}">Geef een voorstel</button>`;
+    if (!u.is_question || u.answer_status === "skipped") a = `<div class="ask">${u.answer_status === "skipped" ? '<span class="sub">Geen vraag volgens de assistent · </span>' : ""}${btn}</div>`;
+    if (u.is_question) {
+      if (u.answer_status === "done" && u.answer) a = `<div class="ans">${esc(u.answer)}</div>`;
+      else if (u.answer_status === "pending") a = `<div class="ans wait">Antwoord wordt voorbereid…</div>`;
+      else if (u.answer_status === "failed") a = `<div class="ans wait">Geen antwoord gelukt.</div>`;
+    }
+    return `<div class="lu ${u.is_question ? "q" : ""}"><span class="who" style="color:${speakerColor(u.speaker || "?")[0]}">${esc(u.speaker || "")}</span>: ${esc(u.text)}${a}</div>`;
+  }).join("");
+  if (atBottom) list.scrollTop = list.scrollHeight;
+  // One column per participant: their latest question with its suggestion.
+  for (const u of liveState.items) if (!liveState.speakers.includes(u.speaker || "?")) liveState.speakers.push(u.speaker || "?");
+  const speakers = liveState.speakers;
+  const cols = speakers.map((sp) => {
+    const mine = liveState.items.filter((u) => (u.speaker || "?") === sp);
+    const q = [...mine].reverse().find((u) => u.is_question && u.answer_status !== "skipped");
+    const last = mine[mine.length - 1];
+    let body = '<div class="sub">Nog geen vraag gesteld.</div>';
+    if (q) {
+      const ans = q.answer_status === "done" && q.answer ? `<div class="ans">${esc(q.answer)}</div>`
+        : q.answer_status === "failed" ? `<div class="ans wait">Geen antwoord gelukt.</div>` : `<div class="ans wait">Antwoord wordt voorbereid…</div>`;
+      body = `<div class="q">${esc(q.text)}</div>${ans}`;
+    }
+    if (last && last !== q) body += `<div class="sub said">Laatst gezegd: ${esc(last.text)}</div>`;
+    const fresh = q && q.id === Math.max(...liveState.items.filter((u) => u.is_question).map((u) => u.id));
+    return { last: last ? last.id : 0, html: `<div class="col${fresh ? " fresh" : ""}" style="--c:${speakerColor(sp)[0]};--cs:${speakerColor(sp)[1]}"><div class="col-h"><span class="avatar">${esc(sp.split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join("").toUpperCase() || "?")}</span>${esc(sp)}</div>${body}</div>` };
+  });
+  latest.innerHTML = `<div class="cols">${cols.map((c) => c.html).join("")}</div>`;
+  latest.hidden = false;
+}
+setInterval(pollLive, 1500);
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-ask]"); if (!b) return;
+  const u = liveState.items.find((x) => x.id === Number(b.dataset.ask)); if (u) askAnswer(u, true);
+});
+
+const summaryAsked = new Set();
+async function requestSummary(id) {
+  if (summaryAsked.has(id)) return;
+  summaryAsked.add(id);
+  try { await api(`/api/meetings/${id}/summarize`, { method: "POST" }); } catch (e) {}
+  if (selected === id) loadDetail(id);
+}
+
+async function loadCalendar() {
+  const { calendars, events } = await api("/api/calendar");
+  const st = document.getElementById("calStatus");
+  const connected = calendars.filter((c) => c.status === "connected");
+  st.textContent = connected.length ? `Gekoppeld: ${connected.map((c) => c.platform_email).join(", ")}` :
+    calendars.length ? "Agenda is niet meer verbonden." : "Nog geen agenda gekoppeld.";
+  const ul = document.getElementById("events");
+  ul.innerHTML = events.length ? events.map((e) => `
+    <li><div><div class="t">${esc(e.title || "Afspraak")}</div>
+      <div class="sub">${esc(fmt(e.start_time))}${e.meeting_url ? "" : " · geen meetinglink"}${e.schedule_state === "error" ? " · inplannen mislukt" : ""}</div></div>
+      <label class="switch"><input type="checkbox" data-ev="${esc(e.id)}" ${e.opted_in ? "checked" : ""} ${e.meeting_url ? "" : "disabled"}> Opnemen</label>
+    </li>`).join("") : '<li class="empty">Geen komende afspraken.</li>';
+}
+
+document.getElementById("meetings").addEventListener("click", (e) => { const li = e.target.closest("[data-id]"); if (li) loadDetail(li.dataset.id); });
+document.getElementById("meetings").addEventListener("keydown", (e) => { const li = e.target.closest("[data-id]"); if (li && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); loadDetail(li.dataset.id); } });
+document.getElementById("events").addEventListener("change", async (e) => {
+  const id = e.target.dataset.ev; if (!id) return;
+  e.target.disabled = true;
+  try { await api(`/api/calendar/events/${encodeURIComponent(id)}/opt-in`, { method: "POST", body: JSON.stringify({ opted_in: e.target.checked }) }); }
+  catch (err) { e.target.checked = !e.target.checked; alertMsg(err.message); }
+  await loadCalendar(); loadMeetings();
+});
+document.getElementById("syncBtn").addEventListener("click", async (e) => {
+  e.target.disabled = true;
+  try { await api("/api/calendar/sync", { method: "POST" }); } catch (err) { alertMsg(err.message); }
+  e.target.disabled = false; loadCalendar(); loadMeetings();
+});
+function alertMsg(text) { const m = document.getElementById("calStatus"); m.textContent = text; }
+
+let testId = null, rec = null, recOn = false;
+async function sendTest(text) {
+  if (!testId || !text.trim()) return;
+  try { await api(`/api/meetings/${testId}/live/test-utterance`, { method: "POST", body: JSON.stringify({ text }) }); pollLive(); }
+  catch (e) { document.getElementById("testMsg").textContent = e.message; }
+}
+let micStream = null, micTimer = null;
+function testMsg(t) { document.getElementById("testMsg").textContent = t; }
+async function startMic() {
+  // 1) Ask for the microphone explicitly, so the browser shows its permission prompt.
+  try { micStream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch (e) { testMsg(`Geen toegang tot de microfoon (${e.name}). Klik op het slotje naast het adres en zet Microfoon op Toestaan.`); return false; }
+  // 2) Show a level meter so you can see sound arrives.
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const an = ctx.createAnalyser(); an.fftSize = 512; ctx.createMediaStreamSource(micStream).connect(an);
+    const buf = new Uint8Array(an.fftSize); const bar = document.getElementById("micBar");
+    document.getElementById("micMeter").hidden = false;
+    micTimer = setInterval(() => { an.getByteTimeDomainData(buf); let m = 0; for (const v of buf) m = Math.max(m, Math.abs(v - 128)); bar.style.width = Math.min(100, m * 1.6) + "%"; }, 100);
+  } catch {}
+  return true;
+}
+function stopMic() { clearInterval(micTimer); micTimer = null; if (micStream) micStream.getTracks().forEach((t) => t.stop()); micStream = null; document.getElementById("micMeter").hidden = true; }
+document.getElementById("testStart").addEventListener("click", async () => {
+  try {
+    const { meeting } = await api("/api/live-test", { method: "POST" });
+    testId = meeting.id;
+    document.getElementById("testStart").hidden = true;
+    document.getElementById("testStop").hidden = false;
+    document.getElementById("testForm").hidden = false;
+    await loadDetail(testId);
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { testMsg("Deze browser kan geen spraak omzetten. Open de app in Google Chrome, of typ de zinnen hieronder."); return; }
+    if (!(await startMic())) return;
+    rec = new SR(); rec.lang = "nl-BE"; rec.continuous = true; rec.interimResults = true;
+    rec.onstart = () => testMsg("Ik luister… (het balkje beweegt als er geluid binnenkomt)");
+    rec.onresult = (ev) => {
+      let interim = "";
+      for (let i = ev.resultIndex; i < ev.results.length; i++) {
+        const r = ev.results[i];
+        if (r.isFinal) sendTest(r[0].transcript); else interim += r[0].transcript;
+      }
+      testMsg(interim ? `Ik hoor: ${interim}` : "Ik luister…");
+    };
+    rec.onerror = (ev) => {
+      const m = { "not-allowed": "Spraakherkenning geweigerd. Zet de microfoon op Toestaan.", "service-not-allowed": "Spraakherkenning is in deze browser uitgeschakeld. Gebruik Google Chrome.", "network": "Spraakherkenning heeft internet nodig en kreeg geen verbinding.", "audio-capture": "Geen microfoon gevonden.", "no-speech": "Niets gehoord, ik luister verder…" };
+      testMsg(m[ev.error] || `Spraakherkenning: ${ev.error}`);
+      if (ev.error === "not-allowed" || ev.error === "service-not-allowed") recOn = false;
+    };
+    rec.onend = () => { if (recOn) setTimeout(() => { try { rec.start(); } catch {} }, 250); };
+    recOn = true; rec.start();
+  } catch (e) { testMsg(e.message); }
+});
+document.getElementById("testStop").addEventListener("click", async () => {
+  recOn = false; try { rec && rec.stop(); } catch {} stopMic();
+  if (testId) await api(`/api/meetings/${testId}/live/test-stop`, { method: "POST" }).catch(() => {});
+  document.getElementById("testStart").hidden = false;
+  document.getElementById("testStop").hidden = true;
+  document.getElementById("testForm").hidden = true;
+  document.getElementById("testMsg").textContent = "Testgesprek gestopt.";
+  if (testId) loadDetail(testId);
+  testId = null;
+});
+document.getElementById("idleTest").addEventListener("click", () => { document.getElementById("testStart").click(); document.getElementById("h-test").scrollIntoView({ behavior: "smooth", block: "center" }); });
+document.getElementById("testForm").addEventListener("submit", (e) => {
+  e.preventDefault(); const i = document.getElementById("testText"); sendTest(i.value); i.value = "";
+});
+
+document.getElementById("newForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const msg = document.getElementById("formMsg"); const btn = document.getElementById("sendBtn");
+  msg.className = "msg"; msg.textContent = ""; btn.disabled = true;
+  const joinVal = document.getElementById("joinAt").value;
+  try {
+    const { meeting, duplicate } = await api("/api/meetings", { method: "POST", body: JSON.stringify({
+      meeting_url: document.getElementById("url").value, title: document.getElementById("title").value,
+      join_at: joinVal ? new Date(joinVal).toISOString() : null }) });
+    if (meeting.status === "failed" || meeting.status === "needs_reconcile") { msg.className = "msg bad"; msg.textContent = meeting.error; }
+    else { msg.textContent = duplicate ? "Voor deze meeting staat al een notulist klaar." : "Notulist ingepland."; e.target.reset(); }
+    await loadDetail(meeting.id);
+  } catch (err) { msg.className = "msg bad"; msg.textContent = err.message; }
+  btn.disabled = false;
+});
+
+loadMeetings(); loadCalendar();
+setInterval(() => { loadMeetings(); if (selected) loadDetail(selected); }, 10000);
+</script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": [
+    "fra1"
+  ],
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/api/app"
+    },
+    {
+      "source": "/healthz",
+      "destination": "/api/healthz"
+    },
+    {
+      "source": "/info",
+      "destination": "/api/info"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/api/privacy"
+    },
+    {
+      "source": "/icon-192.png",
+      "destination": "/api/icon-192.png"
+    },
+    {
+      "source": "/icon-512.png",
+      "destination": "/api/icon-512.png"
+    },
+    {
+      "source": "/apple-touch-icon.png",
+      "destination": "/api/apple-touch-icon.png"
+    },
+    {
+      "source": "/favicon.ico",
+      "destination": "/api/favicon.ico"
+    },
+    {
+      "source": "/manifest.webmanifest",
+      "destination": "/api/manifest.webmanifest"
+    },
+    {
+      "source": "/hero.jpg",
+      "destination": "/api/hero.jpg"
+    },
+    {
+      "source": "/bot-camera",
+      "destination": "/api/bot-camera"
+    },
+    {
+      "source": "/bot-camera/poster.jpg",
+      "destination": "/api/bot-camera/poster.jpg"
+    },
+    {
+      "source": "/bot-camera/loop.mp4",
+      "destination": "/api/bot-camera/loop.mp4"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/drain",
+      "schedule": "17 4 * * *"
+    }
+  ],
+  "functions": {
+    "api/[...path].js": {
+      "includeFiles": "src/assets/**"
+    }
+  }
+}

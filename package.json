@@ -1,0 +1,24 @@
+{
+  "name": "teams-meeting-assistent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Recall.ai meetingbot voor Teams-meetings: opnemen, transcriptie met sprekers, samenvatting en agenda-planning.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build:ui": "node scripts/build-ui.mjs",
+    "start": "node src/main.js",
+    "smoke": "node src/main.js --smoke",
+    "migrate": "node scripts/migrate.mjs",
+    "test": "node scripts/build-ui.mjs && node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@vercel/functions": "^4.0.3",
+    "postgres": "^3.4.11"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3"
+  }
+}
