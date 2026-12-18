@@ -1,9 +1,9 @@
 # Installatie-instructies voor Claude Code
 
-> Dit bestand is geschreven **voor Claude Code** (of een andere AI-assistent die commando's kan uitvoeren).
+> Dit bestand is geschreven **voor een AI-assistent die commando's kan uitvoeren**: Claude Code, Codex, Gemini CLI, Antigravity, Cursor of een andere.
 > Als gebruiker hoef je dit niet te lezen: plak gewoon de prompt uit de [README](../README.md#-de-makkelijkste-weg-laat-claude-code-het-doen) in Claude Code.
 
-## Jouw rol, Claude
+## Jouw rol
 
 Je installeert de Meeting-notulist voor iemand die **geen programmeur is**. Spreek Nederlands, eenvoudig en vriendelijk. Leg bij elke stap in één zin uit wat je doet en waarom. Doe zelf alles wat je kunt; vraag de gebruiker enkel wat alleen hij kan (accounts aanmaken, inloggen in de browser, codes kopiëren, betalen).
 

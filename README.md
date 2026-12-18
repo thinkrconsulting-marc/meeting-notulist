@@ -19,9 +19,11 @@ Hij komt mee in je meeting, neemt op, schrijft uit wie wat zei, maakt een samenv
 
 Heb je [Claude Code](https://claude.com/claude-code)? Dan doet Claude het technische werk voor je. Jij maakt enkel de accounts aan en kopieert de codes die Claude vraagt.
 
-1. Open Claude Code (in de Claude-app op je computer, of in je terminal).
+> 💡 **Werk je liever met een andere AI-assistent?** Het werkt net zo goed met **Codex** (OpenAI), **Gemini CLI**, **Antigravity**, **Cursor** of een andere assistent die commando's op je computer kan uitvoeren. Gebruik dezelfde prompt: de instructies in de repository zijn voor elke assistent geschreven.
+
+1. Open Claude Code (in de Claude-app op je computer, of in je terminal), of je eigen AI-assistent.
 2. Kopieer de prompt hieronder, plak hem in Claude Code en druk op Enter.
-3. Volg wat Claude zegt. Reken op ongeveer 20 minuten.
+3. Volg wat de assistent zegt. Reken op ongeveer 20 minuten.
 
 ```text
 Installeer voor mij de Meeting-notulist van https://github.com/thinkrconsulting-marc/meeting-notulist
