@@ -15,6 +15,27 @@ Hij komt mee in je meeting, neemt op, schrijft uit wie wat zei, maakt een samenv
 
 ---
 
+## 🤖 De makkelijkste weg: laat Claude Code het doen
+
+Heb je [Claude Code](https://claude.com/claude-code)? Dan doet Claude het technische werk voor je. Jij maakt enkel de accounts aan en kopieert de codes die Claude vraagt.
+
+1. Open Claude Code (in de Claude-app op je computer, of in je terminal).
+2. Kopieer de prompt hieronder, plak hem in Claude Code en druk op Enter.
+3. Volg wat Claude zegt. Reken op ongeveer 20 minuten.
+
+```text
+Installeer voor mij de Meeting-notulist van https://github.com/thinkrconsulting-marc/meeting-notulist
+
+Volg stap voor stap de instructies in docs/INSTALLEREN-MET-CLAUDE.md van die repository.
+Ik ben geen programmeur: leg alles eenvoudig uit in het Nederlands, doe zelf alles wat je kunt,
+en vraag mij enkel wat alleen ik kan doen (accounts aanmaken, inloggen, codes kopiëren).
+Zet mijn geheime codes nooit op GitHub, alleen in Vercel.
+```
+
+Liever alles zelf doen, zonder Claude Code? Volg dan de stappen hieronder.
+
+---
+
 ## 🧰 Wat heb je nodig?
 
 Vier accounts. Maak ze gerust nu al aan, met hetzelfde e-mailadres:
