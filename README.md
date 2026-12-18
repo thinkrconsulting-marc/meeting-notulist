@@ -44,8 +44,8 @@ Vier accounts. Maak ze gerust nu al aan, met hetzelfde e-mailadres:
 |---|---|---|---|
 | 1 | [GitHub](https://github.com/signup) | hier staat de app | gratis |
 | 2 | [Supabase](https://supabase.com/dashboard/sign-up) | de "kast" waar je meetings bewaard worden | gratis |
-| 3 | [Recall.ai](https://www.recall.ai) | de bot die meekomt in je meeting | betalen per uur opname (zie hun site) |
-| 4 | [Anthropic](https://console.anthropic.com) | de AI voor samenvattingen en live meedenken | enkele centen per meeting |
+| 3 | [Recall.ai](https://www.recall.ai) | de bot die meekomt in je meeting | ± € 0,65 per uur meeting ([details](#-wat-kost-het)) |
+| 4 | [Anthropic](https://console.anthropic.com) | de AI voor samenvattingen en live meedenken | minder dan 1 cent per meeting |
 
 De vijfde dienst, **Vercel** (waar de app online staat), maak je aan in stap 4 met één klik via je GitHub-account. Ook gratis.
 
@@ -123,6 +123,30 @@ Klik op deze knop:
 
 ---
 
+## 💶 Wat kost het?
+
+Kort: **ongeveer € 0,70 per uur meeting**, en je betaalt enkel wat je gebruikt. Geen abonnement.
+
+| Dienst | Prijs | Per uur meeting |
+|---|---|---|
+| GitHub, Vercel, Supabase | gratis abonnementen | € 0 |
+| Recall.ai: opname | $ 0,50 per uur (de eerste 5 uur gratis) | ± € 0,48 |
+| Recall.ai: transcriptie | $ 0,15 per uur | ± € 0,14 |
+| Recall.ai: live tekst bij Zoom, Meet of persoonlijke Teams | $ 0,15 per uur (bij Teams van een werkaccount gratis via de Teams-ondertiteling) | € 0 tot ± € 0,14 |
+| Anthropic (Claude Haiku): samenvatting en live meedenken | $ 0,10 per miljoen woorden-stukjes in, $ 0,50 uit | minder dan € 0,01 |
+
+**Voorbeelden**
+- 1 meeting van een uur per week: ± € 3 per maand
+- 10 uur meetings per maand: ± € 7 per maand
+- 40 uur meetings per maand: ± € 28 per maand
+
+Goed om te weten:
+- De notulist meldt zich een **half uur voor de start** en wacht in de wachtruimte. Die wachttijd telt bij Recall mee als opnametijd: laat je hem snel binnen, dan betaal je minder.
+- Opnames blijven **7 dagen gratis** bewaard bij Recall, daarna $ 0,05 per uur opname per 30 dagen.
+- Bij Anthropic zet je vooraf tegoed op je account (bv. € 5). Daar doe je honderden meetings mee.
+
+*Prijzen van december 2026, omgerekend aan ongeveer $ 1 = € 0,95. Kijk de actuele prijzen na op [recall.ai/pricing](https://www.recall.ai/pricing) en [de prijspagina van Anthropic](https://platform.claude.com/docs/en/about-claude/pricing).*
+
 ## 💡 Handige tips
 
 - **Nederlandse ondertitels in Teams**: bij Teams-meetings van een werkaccount komt de tekst live binnen via de ondertiteling van Teams. Zet in Teams de gesproken taal op **Nederlands**.
@@ -147,7 +171,7 @@ Met een gekoppelde agenda zet je per afspraak een schakelaar **Opnemen** aan, en
 
 ## ❓ Vaak gestelde vragen
 
-**Kost het iets?** GitHub, Vercel en Supabase zijn gratis. Recall rekent per uur opname, Anthropic enkele centen per meeting. Kijk de actuele prijzen na op hun sites.
+**Kost het iets?** Ongeveer € 0,70 per uur meeting, zonder abonnement. Zie [Wat kost het?](#-wat-kost-het)
 
 **Werkt het ook met Zoom of Google Meet?** Ja, plak gewoon die link. Het live meedenken is het snelst bij Teams van een werkaccount.
 
