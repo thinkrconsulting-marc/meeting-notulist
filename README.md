@@ -66,6 +66,9 @@ Open je Vercel-adres. Je mag als gebruikersnaam gelijk wat invullen, en als wach
 - Of plak een Teams-link bij **Notulist naar een meeting sturen**. Laat de bot toe uit de wachtruimte.
 
 ### 6. Agenda koppelen (optioneel)
+
+> ⚠️ **Dit is het moeilijkste deel van de installatie, met wat technische stappen.** Je moet bij Google (Google Cloud) of Microsoft (Entra) een eigen "app" aanmaken, die koppelen aan Recall en de juiste rechten geven. Reken op een half uur tot een uur. Lukt het niet, dan werkt de notulist gewoon verder: plak dan per meeting de Teams-link in de app.
+
 Met een gekoppelde agenda zet je per afspraak een schakelaar **Opnemen** aan. De notulist staat dan een half uur op voorhand klaar. Recall's *Calendar V2* werkt met Google Agenda en Microsoft 365 (werk- of schoolaccount). Volg de handleiding van Recall: [Calendar integration](https://docs.recall.ai/docs/calendar-v2-integration-guide).
 - Als *redirect URI* gebruik je `https://jouw-project.vercel.app/api/calendar/oauth/callback`.
 - Zet `CALENDAR_REGIONAL_CALLBACK_URI` op de waarde die Recall je geeft.
