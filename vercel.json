@@ -65,7 +65,7 @@
   ],
   "functions": {
     "api/[...path].js": {
-      "includeFiles": "src/assets/**"
+      "includeFiles": "{src/assets/**,db/**}"
     }
   }
 }

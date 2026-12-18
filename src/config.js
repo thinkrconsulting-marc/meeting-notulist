@@ -3,14 +3,20 @@
 
 export const SUPPORTED_REGIONS = ["us-east-1", "us-west-2", "eu-central-1", "ap-northeast-1"];
 
-const REQUIRED = [
-  "RECALL_REGION",
-  "RECALL_API_KEY",
-  "RECALL_WEBHOOK_VERIFICATION_SECRET",
-  "PUBLIC_API_BASE_URL",
-  "APP_PASSWORD",
-  "DATABASE_URL",
-];
+// Only four things are truly needed; the rest has sensible defaults.
+export const REQUIRED = ["RECALL_API_KEY", "RECALL_WEBHOOK_VERIFICATION_SECRET", "APP_PASSWORD", "DATABASE_URL"];
+
+// Fill defaults: Frankfurt region, Vercel's own production address, Supabase/Vercel Postgres names.
+export function withDefaults(env) {
+  const e = { ...env };
+  if (!e.RECALL_REGION) e.RECALL_REGION = "eu-central-1";
+  if (!e.DATABASE_URL) e.DATABASE_URL = e.POSTGRES_URL || e.SUPABASE_DB_URL || "";
+  if (!e.PUBLIC_API_BASE_URL) {
+    const host = e.VERCEL_PROJECT_PRODUCTION_URL || e.VERCEL_URL;
+    if (host) e.PUBLIC_API_BASE_URL = `https://${host}`;
+  }
+  return e;
+}
 
 export class ConfigError extends Error {}
 
@@ -22,8 +28,9 @@ function isPrivateHost(hostname) {
   return false;
 }
 
-export function loadConfig(env = process.env) {
-  const missing = REQUIRED.filter((k) => !env[k] || !String(env[k]).trim());
+export function loadConfig(rawEnv = process.env) {
+  const env = withDefaults(rawEnv);
+  const missing = [...REQUIRED, "PUBLIC_API_BASE_URL"].filter((k) => !env[k] || !String(env[k]).trim());
   if (missing.length) {
     throw new ConfigError(`Ontbrekende instellingen: ${missing.join(", ")}`);
   }
@@ -77,7 +84,7 @@ export function loadConfig(env = process.env) {
       "Deze meeting wordt opgenomen en uitgeschreven door een AI-notulist.",
     calendarRegionalCallbackUri: calendarCallback,
     anthropicApiKey: env.ANTHROPIC_API_KEY || null,
-    summaryModel: env.SUMMARY_MODEL || "claude-sonnet-5-5",
+    summaryModel: env.SUMMARY_MODEL || "claude-haiku-5-5",
     workspaceId: env.RECALL_WORKSPACE_ID || null,
   });
 }

@@ -248,6 +248,10 @@ export function createHandler({ config, store, service, worker, waitUntil = (p) 
         return json(200, { ok: true });
       }
 
+      if (path === "/api/setup-info" && method === "GET") {
+        return json(200, { webhookUrl: `${config.publicBaseUrl}/api/recall/webhook`, summaries: Boolean(config.anthropicApiKey) });
+      }
+
       m = path.match(/^\/api\/meetings\/([0-9a-f-]{36})\/live$/);
       if (m && method === "GET") {
         const after = Number(url.searchParams.get("after") || 0) || 0;

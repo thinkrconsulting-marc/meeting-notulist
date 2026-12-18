@@ -225,7 +225,7 @@
         <label for="url">Meetinglink</label>
         <input id="url" name="url" type="url" required placeholder="https://teams.microsoft.com/l/meetup-join/…">
         <label for="title">Titel (optioneel)</label>
-        <input id="title" name="title" type="text" placeholder="bv. Overleg Bike Republic">
+        <input id="title" name="title" type="text" placeholder="bv. Overleg leverancier">
         <label for="joinAt">Aansluiten om (optioneel)</label>
         <input id="joinAt" name="joinAt" type="datetime-local">
         <div class="hint">Leeg laten = nu meteen. Plan je minstens 10 minuten vooruit, dan is de bot gegarandeerd op tijd.</div>
@@ -274,7 +274,14 @@ async function loadMeetings() {
   const { meetings } = await api("/api/meetings");
   const ul = document.getElementById("meetings");
   const h = new Date().getHours(); try { document.getElementById("heroTitle").textContent = (h < 12 ? "Goeiemorgen" : h < 18 ? "Goeiemiddag" : "Goeienavond") + (OWNER ? ", " + OWNER : ""); } catch {}
-  if (!meetings.length) { ul.innerHTML = '<li class="empty">Nog geen meetings. Stuur de notulist naar een link of zet een agenda-afspraak aan.</li>'; return; }
+  if (!meetings.length) {
+    ul.innerHTML = '<li class="empty">Nog geen meetings. Stuur de notulist naar een link of zet een agenda-afspraak aan.</li>';
+    try {
+      const info = await api("/api/setup-info");
+      ul.innerHTML += `<li class="empty" style="display:block"><b>Eerste keer?</b> Zet in Recall.ai bij <b>Webhooks</b> dit adres:<br><code style="user-select:all;word-break:break-all">${esc(info.webhookUrl)}</code><br>Vink alle <i>bot.*</i>-, <i>recording.*</i>-, <i>transcript.*</i>- en <i>calendar.*</i>-gebeurtenissen aan.${info.summaries ? "" : "<br>Tip: vul ANTHROPIC_API_KEY in voor samenvattingen en live meedenken."}</li>`;
+    } catch {}
+    return;
+  }
   const liveM = meetings.find((m) => LIVE_ST.includes(m.status));
   try {
     document.getElementById("chipCount").textContent = `${meetings.filter((m) => m.source !== "test").length} opgenomen`;
